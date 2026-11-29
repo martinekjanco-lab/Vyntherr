@@ -7,17 +7,34 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
-      - name: Publish single-file exe
-        run: dotnet publish VyntherrClient.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out
+      - name: Restore
+        run: dotnet restore VyntherrClient.csproj
 
-      - uses: actions/upload-artifact@v4
+      - name: Publish single-file exe
+        run: >
+          dotnet publish VyntherrClient.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          --no-restore
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o out
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
         with:
           name: VyntherrClient-exe
           path: out/VyntherrClient.exe
